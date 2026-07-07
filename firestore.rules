@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper to check if user is logged in
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    // Helper to get user record and check role
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper to check if user is admin
+    function isAdmin() {
+      return isLoggedIn() && 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         getUserData().role == 'admin');
+    }
+
+    // Match users collection
+    match /users/{userId} {
+      allow read, write: if isLoggedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Match tickets collection
+    match /tickets/{ticketId} {
+      allow read: if isLoggedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+      allow create: if isLoggedIn() && (request.resource.data.customerId == request.auth.uid || isAdmin());
+      allow update: if isLoggedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+
+      // Subcollection for messages
+      match /messages/{messageId} {
+        allow read, write: if isLoggedIn() && (
+          get(/databases/$(database)/documents/tickets/{ticketId}).data.customerId == request.auth.uid || 
+          isAdmin()
+        );
+      }
+    }
+
+    // Match global settings
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

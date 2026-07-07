@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information, role, and details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "phoneNumber", "role"]
+    },
+    "Ticket": {
+      "title": "Support Ticket",
+      "description": "A CCTV/alarm support and repair ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "deviceType": { "type": "string", "enum": ["CCTV Camera", "Burglar Alarm", "Both"] },
+        "brandModel": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "resolved"] },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "location": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastMessage": { "type": "string" }
+      },
+      "required": ["id", "customerId", "customerName", "deviceType", "title", "description", "status", "severity", "createdAt"]
+    },
+    "Message": {
+      "title": "Ticket Message",
+      "description": "A message sent inside a ticket conversation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ticketId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "admin"] },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "senderId", "senderName", "senderRole", "message", "createdAt"]
+    },
+    "NotificationSettings": {
+      "title": "Notification Settings",
+      "description": "Notification setup for the manager",
+      "type": "object",
+      "properties": {
+        "managerEmail": { "type": "string" },
+        "telegramBotToken": { "type": "string" },
+        "telegramChatId": { "type": "string" },
+        "discordWebhookUrl": { "type": "string" },
+        "smsSimulatedNumber": { "type": "string" },
+        "webPushEnabled": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles"
+    },
+    "tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Support tickets"
+    },
+    "tickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Conversation messages for a ticket"
+    },
+    "settings/notification": {
+      "schema": { "$ref": "#/entities/NotificationSettings" },
+      "description": "Global manager settings for notifications"
+    }
+  }
+}

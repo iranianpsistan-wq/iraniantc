@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Iranian Engineering Technology",
+  "description": "Support and repair system for CCTV cameras and burglar alarms in Iran, providing real-time ticketing and communication between customers and the manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
